@@ -186,3 +186,7 @@ curl -k https://localhost:8443/healthz
 | `TALOSCTL_OIDC_TLS_CERT` | No | — | Path to TLS certificate file |
 | `TALOSCTL_OIDC_TLS_KEY` | No | — | Path to TLS private key file |
 | `TALOSCTL_OIDC_INSECURE` | No | `false` | Serve plain HTTP instead of HTTPS |
+
+---
+
+[← Back to Home](./Home)
