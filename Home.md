@@ -24,9 +24,9 @@ Choose the method that best fits your infrastructure:
 
 | Method | Best for | Complexity |
 |--------|----------|------------|
-| [Talos System Extension](./Deployment-Talos-Extension) | Single-cluster, no existing Kubernetes infra | Low |
-| [Kubernetes / Helm](./Deployment-Kubernetes) | Multi-cluster, existing Kubernetes platform | Medium |
-| [Standalone systemd](./Deployment-Systemd) | Air-gapped, dedicated host, maximum simplicity | Low |
+| [Talos System Extension](https://github.com/qjoly/talosctl-oidc/wiki/Deploy-%E2%80%90-Method-1-with-Talos-System-Extension) | Single-cluster, no existing Kubernetes infra | Low |
+| [Kubernetes / Helm](https://github.com/qjoly/talosctl-oidc/wiki/Deploy-%E2%80%90-Method-2-Helm-Chart) | Multi-cluster, existing Kubernetes platform | Medium |
+| [Standalone systemd](https://github.com/qjoly/talosctl-oidc/wiki/Deploy-%E2%80%90-Method-3-Standalone-Server) | dedicated host, maximum simplicity | Low |
 
 ---
 
