@@ -43,6 +43,19 @@ See the [Server Configuration](./Server-Configuration) page for the full referen
 
 ---
 
+## Role-Based Access Control (RBAC)
+
+RBAC lets you map OIDC claims (such as group membership) to different Talos roles, so users get only the permissions they need.
+
+See the [RBAC](./RBAC) page for:
+
+- How rule evaluation works
+- Configuration reference and field descriptions
+- Provider-specific examples (Authentik, Keycloak, Dex, Google)
+- Debugging and troubleshooting
+
+---
+
 ## Helm Chart — CA Provisioning Modes
 
 When deploying via Kubernetes/Helm, there are three ways to provide the Talos CA to the pod:

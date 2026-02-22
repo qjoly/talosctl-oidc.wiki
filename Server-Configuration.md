@@ -22,7 +22,7 @@ All configuration for `talosctl-oidc serve` is done via **environment variables*
 |----------|---------|-------------|
 | `TALOSCTL_OIDC_LISTEN` | `:8443` | TCP address to listen on (e.g. `0.0.0.0:8443`, `:9090`) |
 | `TALOSCTL_OIDC_CERT_TTL` | `1h` | Lifetime of issued client certificates. Accepts Go duration strings (e.g. `30m`, `2h`, `24h`) |
-| `TALOSCTL_OIDC_ROLES` | `os:admin` | Comma-separated list of Talos roles to embed in issued certificates |
+| `TALOSCTL_OIDC_ROLES` | `os:admin` | Comma-separated list of Talos roles to embed in issued certificates. Used as fallback when RBAC is enabled but no rule matches. Set to empty to deny access when no RBAC rule matches |
 | `TALOSCTL_OIDC_CLIENT_SECRET` | — | OIDC client secret. Required only when the OIDC provider issues HS256-signed tokens |
 
 ### Optional — TLS
@@ -159,6 +159,32 @@ When `TALOSCTL_OIDC_AUDIT_LOG` is set (or defaulting to stdout), the server emit
 - Certificate generation errors (`cert_error`)
 
 Each event includes the client IP, OIDC subject, email, issuer, and (for cert events) the roles and TTL.
+
+---
+
+## RBAC — Dynamic Role Mapping
+
+By default, all authenticated users receive the same static `TALOSCTL_OIDC_ROLES`. RBAC lets you map OIDC claims (e.g. group membership) to different Talos roles dynamically.
+
+RBAC is configured exclusively via the **config file** (`rbac.rules`). There is no environment variable equivalent.
+
+```yaml
+# Fallback roles. Set to [] to deny when no rule matches.
+roles: []
+
+rbac:
+  rules:
+    - claim: groups
+      value: platform-admins
+      roles:
+        - os:admin
+    - claim: groups
+      value: developers
+      roles:
+        - os:reader
+```
+
+See the [RBAC](./RBAC) page for the full reference, provider-specific examples, and debugging guidance.
 
 ---
 
