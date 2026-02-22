@@ -64,6 +64,16 @@ Different OIDC providers encode claim values differently. The RBAC engine handle
 
 ---
 
+## Available Talos Roles
+
+| Role | Description |
+|------|-------------|
+| `os:admin` | Full administrative access to all Talos API operations |
+| `os:reader` | Read-only access (inspect nodes, services, and configuration) |
+| `os:etcd:backup` | Permission to trigger etcd backups |
+
+---
+
 ## Behaviour Summary
 
 | RBAC configured | Static `roles` | Rule matched | Result |
@@ -95,9 +105,15 @@ rbac:
         - os:reader
 ```
 
+To verify what Authentik sends, enable `DEBUG=1` on the server and inspect the claim dump in the logs after a login attempt.
+
 ### Keycloak
 
-Keycloak can send roles in several claims depending on how mappers are configured. Use a "User Realm Role" mapper to expose roles as a flat array:
+Keycloak can send roles in several claims depending on how mappers are configured:
+
+- **`roles`** — a flat array if you add a "User Realm Role" mapper
+- **`realm_access.roles`** — nested object (not directly supported; use a mapper to flatten it)
+- **Custom claim** — configure a protocol mapper to emit a custom claim
 
 ```yaml
 rbac:
@@ -114,7 +130,7 @@ rbac:
 
 ### Dex
 
-Dex forwards group membership from upstream connectors in the `groups` claim as a string array:
+Dex forwards group membership from upstream connectors in the `groups` claim as a string array, using the same format as the main example above:
 
 ```yaml
 rbac:
@@ -127,7 +143,7 @@ rbac:
 
 ### Google / Generic OIDC
 
-If your provider doesn't expose a `groups` claim, you can match on any claim present in the ID token, including `email`:
+If your provider doesn't expose a `groups` claim, you can use any claim present in the ID token, including `email`:
 
 ```yaml
 rbac:
@@ -136,13 +152,17 @@ rbac:
       value: alice@example.com
       roles:
         - os:admin
+    - claim: email
+      value: bob@example.com
+      roles:
+        - os:reader
 ```
 
 ---
 
 ## Multiple Matching Rules
 
-When a user matches more than one rule, roles from all matching rules are combined. For example:
+When a user matches more than one rule, the roles from all matching rules are combined. For example, if a user is in both `developers` and `sre`:
 
 ```yaml
 rbac:
@@ -157,25 +177,34 @@ rbac:
         - os:admin
 ```
 
-A user in both `developers` and `sre` receives `os:reader` + `os:admin` — effectively full admin access.
+The user receives both `os:reader` and `os:admin` — in practice, `os:admin` covers everything `os:reader` does, so they get full admin access.
 
 ---
 
 ## Debugging RBAC
 
-Set `DEBUG=1` on the server to see detailed per-rule evaluation in the logs:
+Set `DEBUG=1` on the server to see detailed per-rule evaluation in the log output:
 
 ```
 [DEBUG] [RBAC] Evaluating 3 RBAC rules against claims
 [DEBUG] [RBAC] Rule 1: checking claim 'groups' = '[platform-admins developers]' against expected value 'platform-admins'
+[DEBUG] [RBAC]   matchesValue: type=[]interface {}, value=[platform-admins developers], expected=platform-admins
 [DEBUG] [RBAC]   -> checking []interface{} with 2 items
 [DEBUG] [RBAC]     item 0: platform-admins
 [DEBUG] [RBAC]     -> MATCH at index 0
 [DEBUG] [RBAC] Rule 1: MATCH! Assigning roles: [os:admin]
-[DEBUG] [RBAC] RBAC evaluation complete. Assigned roles: [os:admin]
+[DEBUG] [RBAC] Rule 2: checking claim 'groups' = '[platform-admins developers]' against expected value 'developers'
+[DEBUG] [RBAC]     item 0: platform-admins
+[DEBUG] [RBAC]     item 1: developers
+[DEBUG] [RBAC]     -> MATCH at index 1
+[DEBUG] [RBAC] Rule 2: MATCH! Assigning roles: [os:reader]
+[DEBUG] [RBAC] RBAC evaluation complete. Assigned roles: [os:admin os:reader]
 ```
 
+To enable debug mode:
+
 ```bash
+# Server
 DEBUG=1 talosctl-oidc serve --config config.yaml
 ```
 
@@ -185,16 +214,22 @@ DEBUG=1 talosctl-oidc serve --config config.yaml
 
 ### User always gets 403 Forbidden
 
-`roles` is set to `[]` and no RBAC rule matched. Enable `DEBUG=1` to see what claims and values are present in the token and verify the claim name and value exactly match what your provider sends.
+- `roles` is set to `[]` and no RBAC rule matched.
+- Check that the claim name and value in your rule exactly match what the OIDC provider sends.
+- Enable `DEBUG=1` to see what claims and values are present in the token.
 
 ### Claim value contains unexpected content
 
-Some providers (e.g. Authentik) include the provider name as part of the group name (`"authentik Admins"` is one string, not two groups). Use the exact full string as the `value` in your rule.
+Some providers (e.g. Authentik) include the provider name as part of the group name (e.g. `"authentik Admins"` is one string, not two separate groups). Use the exact full string as the `value` in your rule.
 
-### Rules match but roles look wrong
+### Rules match but roles look wrong in `talosctl config info`
 
-Make sure you ran `talosctl-oidc logout` to clear the cached OIDC token before testing. A valid cached token reuses the old certificate without re-issuing.
+The Talos roles are embedded in the issued client certificate's **Organization** (`O=`) field. If you see unexpected roles:
+
+1. Make sure you ran `talosctl-oidc logout` to clear the cached OIDC token before testing a new config.
+2. Run `talosctl-oidc login` again (a cached valid token will reuse the old certificate without re-issuing).
+3. Decode the certificate from `~/.talos/config` and inspect the `O=` field to confirm what the server actually issued.
 
 ---
 
-[← Back to Home](Home) | [Talos Roles Reference →](Talos-Roles)
+[← Back to Home](./Home) | [Talos Roles Reference →](./Talos-Roles) | [Server Configuration →](./Server-Configuration)

@@ -1,11 +1,20 @@
-- [Home](Home)
-- [Configuration](Configuration)
+**[Home](./Home)**
+
+---
 
 **Deployment**
-- [Talos Extension](Deploy-‐-Method-1-with-Talos-System-Extension)
-- [Helm Chart](Deploy-‐-Method-2-Helm-Chart)
-- [Standalone Server](Deploy-‐-Method-3-Standalone-Server)
+- [Talos Extension](./Deployment-Talos-Extension)
+- [Kubernetes / Helm](./Deployment-Kubernetes)
+- [Standalone systemd](./Deployment-Systemd)
+
+**Helm — CA Provisioning**
+- [Method A — Talos API Access](./Method-A-Talos-API-Access-from-Kubernetes)
+- [Method B — Manual Secret](./Method-B-Manual-Secret)
+- [Method C — Inline Values](./Method-C-Inline-Values)
+
+**Configuration**
+- [Server Configuration](./Server-Configuration)
 
 **Access Control**
-- [RBAC](RBAC)
-- [Talos Roles Reference](Talos-Roles)
+- [RBAC](./RBAC)
+- [Talos Roles Reference](./Talos-Roles)
