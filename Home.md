@@ -54,6 +54,8 @@ See the [RBAC](./RBAC) page for:
 - Provider-specific examples (Authentik, Keycloak, Dex, Google)
 - Debugging and troubleshooting
 
+For a full breakdown of what each Talos role can and cannot do, see the [Talos Roles Reference](./Talos-Roles).
+
 ---
 
 ## Helm Chart — CA Provisioning Modes

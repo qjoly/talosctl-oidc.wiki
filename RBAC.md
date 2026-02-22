@@ -232,4 +232,4 @@ The Talos roles are embedded in the issued client certificate's **Organization**
 
 ---
 
-[← Back to Home](./Home) | [Server Configuration →](./Server-Configuration)
+[← Back to Home](./Home) | [Talos Roles Reference →](./Talos-Roles) | [Server Configuration →](./Server-Configuration)
