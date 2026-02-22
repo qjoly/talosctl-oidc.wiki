@@ -29,33 +29,6 @@ helm install talosctl-oidc ./charts/talosctl-oidc \
 
 The chart supports three mutually exclusive ways to provide the Talos CA to the pod. Pick **one**.
 
-### Sub-mode A — Talos API Access from Kubernetes
-
-Talos itself injects the CA into the pod via a projected volume. No secret management needed.
-
-**Requirements:**
-- `kubernetesTalosAPIAccess` must be enabled in the Talos machine config
-- The allowed roles must include `os:admin` (or whatever roles you configure)
-
-**values.yaml:**
-
-```yaml
-talos:
-  apiAccess:
-    enabled: true
-    roles:
-      - "os:admin"
-```
-
-When enabled, the chart creates a `talos.dev/v1alpha1` `ServiceAccount`. Talos provisions the CA at:
-- `/var/run/secrets/talos.dev/os.crt`
-- `/var/run/secrets/talos.dev/os.key`
-
-The pod also gets `tolerations: [{operator: Exists}]` added automatically so it can be scheduled on Talos control-plane nodes.
-
-> When `apiAccess.enabled: true`, the `caSecretName`, `caCert`, and `caKey` fields are ignored.
-
----
 
 ### Sub-mode B — Existing Secret
 
